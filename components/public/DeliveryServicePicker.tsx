@@ -114,7 +114,29 @@ function tierFromLink(): string | null {
   }
 }
 
-type EstimateResponse = { items: ItemEstimate[]; controlStyle?: CartControlStyle }
+/**
+ * A service the shopper picks on the page goes into the address bar, beside the
+ * option parameters shop-variations writes there, so the URL in hand is the
+ * whole configuration - delivery included - for whoever it is shared with. Only
+ * on a real change: a page nobody has touched keeps a clean address rather than
+ * pinning the shop's default onto every shared link. replaceState, like the
+ * options, so a click does not bury the back button. Written only while the
+ * address is this product's own page, so a picker showing a product somewhere
+ * else leaves that page's address alone.
+ */
+function writeTierToLink(slug: string, key: string): void {
+  try {
+    if (slugFromLocation() !== slug || !SERVICE_KEY.test(key)) return
+    const url = new URL(window.location.href)
+    url.searchParams.set(LINK_PARAM, key)
+    const next = url.toString()
+    if (next !== window.location.href) window.history.replaceState(window.history.state, '', next)
+  } catch {
+    // An address we cannot rewrite is a cosmetic loss; the pick itself stands.
+  }
+}
+
+type EstimateResponse ={ items: ItemEstimate[]; controlStyle?: CartControlStyle }
 
 // shop-variations' page-wide announcement of the variation in hand. Read as a
 // plain browser event with no import, because '@/modules/shop-variations/...'
@@ -282,7 +304,10 @@ export function DeliveryServicePicker({
     if (preview) return
     touched.current = true
     setChosen(value)
-    if (slug) storeTier(slug, value)
+    if (slug) {
+      storeTier(slug, value)
+      writeTierToLink(slug, value)
+    }
     // Already in the basket: switch it there too, so the page and the basket
     // never show the shopper two different answers. Shop re-validates and
     // re-prices the line off the back of the write.
