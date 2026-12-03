@@ -110,7 +110,7 @@ export async function restateDeliveryForPayment(
 
     fields.push({
       itemId: item.id,
-      fields: [{ label: DELIVERY_FIELD_LABEL, value: paidDeliveryValue(state.tierText, targetDate) }],
+      fields: [{ label: DELIVERY_FIELD_LABEL, value: paidDeliveryValue(state.tierText, targetDate, state.estimatedDates === true) }],
       // The new date kept as a date as well as a sentence, beside the quoted
       // one rather than over it, so the orders list can say when the line is
       // due without parsing it back out of the wording (lib/order-line-due-date.ts).

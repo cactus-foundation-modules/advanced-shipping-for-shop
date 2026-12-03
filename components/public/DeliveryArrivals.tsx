@@ -17,7 +17,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getCart, cartLineKey, subscribeCart } from '@/modules/shop/components/public/cart'
 import { postCartValidate } from '@/modules/shop/components/public/validated-cache'
 import type { GroupedDelivery, ItemEstimate } from '@/modules/advanced-shipping-for-shop/lib/estimate-service'
-import { estimatedBy, serviceEstimatedBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
+import { dateBy, serviceDateBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 
 const css = `
 .ash-arr{margin:20px 0;background:var(--color-bg-subtle);border-radius:12px;padding:1.5rem}
@@ -48,9 +48,9 @@ const css = `
 // A canvas preview with three arrival dates, so the editor shows the panel at
 // the size it actually reaches rather than a single tidy card.
 const PREVIEW_GROUPS: GroupedDelivery[] = [
-  { date: '2026-08-06', label: 'Thursday 6th of August', count: 2, names: ['Task chair', 'Desk with storage'], tierLabels: ['Flat-pack delivery'] },
-  { date: '2026-08-20', label: 'Thursday 20th of August', count: 1, names: ['Boardroom table'], tierLabels: ['Flat-pack delivery'] },
-  { date: '2026-09-04', label: 'Friday 4th of September', count: 1, names: ['Desktop screens'], tierLabels: ['Standard delivery'] },
+  { date: '2026-08-06', label: 'Thursday 6th of August', count: 2, names: ['Task chair', 'Desk with storage'], tierLabels: ['Flat-pack delivery'], estimatedDates: false },
+  { date: '2026-08-20', label: 'Thursday 20th of August', count: 1, names: ['Boardroom table'], tierLabels: ['Flat-pack delivery'], estimatedDates: false },
+  { date: '2026-09-04', label: 'Friday 4th of September', count: 1, names: ['Desktop screens'], tierLabels: ['Standard delivery'], estimatedDates: false },
 ]
 
 // The same made-up basket as photo tiles. No image urls - the canvas has no real
@@ -197,7 +197,7 @@ export function DeliveryArrivals({ preview, note, itemDisplay }: { preview?: boo
     <>
       <style>{css}</style>
       <section className="ash-arr" aria-label="When your order arrives">
-        <h2 className="ash-arr-h">{estimatedBy(complete.label)} for everything</h2>
+        <h2 className="ash-arr-h">{complete.estimatedDates ? `Estimated by ${complete.label} for everything` : `Everything arrives by ${complete.label}`}</h2>
         <div className="ash-arr-g">
           {groups.map((group) => (
             <div key={group.date} className="ash-arr-c">
@@ -205,7 +205,7 @@ export function DeliveryArrivals({ preview, note, itemDisplay }: { preview?: boo
                   one; a mixed group just states the date, since naming one of
                   several services would misdescribe the rest. */}
               <p className="ash-arr-d">
-                {group.tierLabels.length === 1 ? serviceEstimatedBy(group.tierLabels[0]!, group.label) : estimatedBy(group.label)}
+                {group.tierLabels.length === 1 ? serviceDateBy(group.tierLabels[0]!, group.label, group.estimatedDates) : dateBy(group.label, group.estimatedDates)}
               </p>
               {(items[group.date]?.length ?? 0) > 0 ? (
                 <div className="ash-arr-ph">

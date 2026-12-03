@@ -33,6 +33,7 @@ const tier = (key: string, price: string, transitDays = 3): ResolvedTierOption =
   price,
   costPrice: '0.00',
   available: true,
+  estimatedDates: false,
   modifiers: { transitDays, minLeadDays: null },
 })
 

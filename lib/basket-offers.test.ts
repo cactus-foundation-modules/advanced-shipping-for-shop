@@ -4,7 +4,7 @@ import type { ItemEstimate } from '@/modules/advanced-shipping-for-shop/lib/esti
 
 const TODAY = '2026-08-03'
 
-type TierSpec = { key: string; label: string; price: number; date: string | null }
+type TierSpec = { key: string; label: string; price: number; date: string | null; estimated?: boolean }
 
 function item(ref: string, chosen: string, tiers: TierSpec[], overrides: Partial<ItemEstimate> = {}): ItemEstimate {
   return {
@@ -19,6 +19,7 @@ function item(ref: string, chosen: string, tiers: TierSpec[], overrides: Partial
     isBackorder: false,
     isPreOrder: false,
     tierKey: chosen,
+    estimatedDates: false,
     tiers: tiers.map((t) => ({
       key: t.key,
       label: t.label,
@@ -28,6 +29,7 @@ function item(ref: string, chosen: string, tiers: TierSpec[], overrides: Partial
       targetDate: t.date,
       targetLabel: t.date,
       targetByLabel: t.date,
+      estimatedDates: t.estimated ?? false,
     })),
     ...overrides,
   }
@@ -42,6 +44,15 @@ describe('buildBasketOffers', () => {
     expect(buildBasketOffers([item('a', 'std', [STANDARD, FAST])], TODAY)).toEqual([])
   })
 
+  it('words the dates as estimates when the service it moves to is switched to estimated dates', () => {
+    const fastEst: TierSpec = { ...FAST, estimated: true }
+    const offers = buildBasketOffers([
+      item('a', 'std', [STANDARD, fastEst]),
+      item('b', 'std', [STANDARD, fastEst]),
+    ], TODAY)
+    expect(offers.find((o) => o.id === 'sooner')!.detail).toBe('everything estimated by Friday (was Thursday 20th of August)')
+  })
+
   it('offers "sooner" across the basket, priced and dated', () => {
     const offers = buildBasketOffers([
       item('a', 'std', [STANDARD, FAST]),
@@ -54,7 +65,7 @@ describe('buildBasketOffers', () => {
     // Both lines move from 20 Aug to 7 Aug, so the LAST date is what improves.
     // Inside a week the date reads as a bare weekday, which is the whole point
     // of formatDeliveryByLabel - "Friday" beats "Friday 7th August" on a chip.
-    expect(sooner!.detail).toBe('everything estimated by Friday (was Thursday 20th of August)')
+    expect(sooner!.detail).toBe('everything by Friday (was Thursday 20th of August)')
     expect(sooner!.changes).toEqual([{ ref: 'a', tierKey: 'fast' }, { ref: 'b', tierKey: 'fast' }])
   })
 
@@ -81,7 +92,7 @@ describe('buildBasketOffers', () => {
     expect(built!.title).toBe('Built or installed for you')
     expect(built!.itemCount).toBe(3)
     expect(built!.extraCost).toBe(66.9)
-    expect(built!.detail).toBe('everything estimated by Friday 11th Sep (was Thursday 20th of August)')
+    expect(built!.detail).toBe('everything by Friday 11th Sep (was Thursday 20th of August)')
   })
 
   it('does not offer a service the whole basket is already on', () => {

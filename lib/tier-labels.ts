@@ -18,21 +18,23 @@ export function effectiveTierPrice(t: PricedTier): number {
   return Math.round((Number(t.price) || 0) * 100) / 100
 }
 
-// Every delivery date a shopper reads is an estimate - the courier's day, counted in
-// working days from dispatch - so it is worded as one wherever it appears: the
-// product page, the basket, the checkout's delivery groups and the order line
-// itself. The date on its own, and a service with its date, built here and only
-// here so no surface can drift back to sounding like a promise.
-export function estimatedBy(date: string): string {
-  return `Estimated by ${date}`
+// How a date is worded depends on the service it belongs to. By default a date
+// is stated plainly ("Arrives by Friday 4th of September", "Flat-Pack by
+// Friday"). A service the owner has switched to estimated dates (Delivery >
+// Services, "Show dates as estimates") says so instead ("Estimated by ...",
+// "Booth Delivery, estimated by Friday") - for a service whose day depends on
+// somebody else's lorry and is honestly a forecast. Built here and only here, so
+// the product page, the basket, the checkout and the order line cannot disagree.
+export function dateBy(date: string, estimated: boolean): string {
+  return estimated ? `Estimated by ${date}` : `Arrives by ${date}`
 }
 
-export function serviceEstimatedBy(service: string, date: string): string {
-  return `${service}, estimated by ${date}`
+export function serviceDateBy(service: string, date: string, estimated: boolean): string {
+  return estimated ? `${service}, estimated by ${date}` : `${service} by ${date}`
 }
 
-export function tierOptionLabel(label: string, price: number, symbol: string, byLabel: string | null): string {
-  const base = byLabel ? serviceEstimatedBy(label, byLabel) : label
+export function tierOptionLabel(label: string, price: number, symbol: string, byLabel: string | null, estimated = false): string {
+  const base = byLabel ? serviceDateBy(label, byLabel, estimated) : label
   if (price <= 0) return `${base} (included)`
   return `${base} (+${symbol}${price.toFixed(2)})`
 }
@@ -43,12 +45,12 @@ export function tierOptionLabel(label: string, price: number, symbol: string, by
 // the chosen one, `switchLabel` is the compact wording on the chip that swaps to
 // it, and `priceLabel` is the price on its own.
 export function tierOptionSummary(
-  label: string, price: number, symbol: string, byLabel: string | null, dateLabel: string | null,
+  label: string, price: number, symbol: string, byLabel: string | null, dateLabel: string | null, estimated = false,
 ) {
   return {
-    headline: dateLabel ? estimatedBy(dateLabel) : label,
+    headline: dateLabel ? dateBy(dateLabel, estimated) : label,
     secondary: dateLabel ? label : undefined,
-    switchLabel: byLabel ? serviceEstimatedBy(label, byLabel) : label,
+    switchLabel: byLabel ? serviceDateBy(label, byLabel, estimated) : label,
     priceLabel: price <= 0 ? 'Free' : `+${symbol}${price.toFixed(2)}`,
   }
 }

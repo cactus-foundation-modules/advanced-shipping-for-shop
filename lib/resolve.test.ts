@@ -19,7 +19,7 @@ function config(scopeType: ScopeType, scopeRef: string | null, patch: Partial<Ti
 
 const TIER: ServiceTier = {
   id: 't1', key: 'standard', label: 'Standard delivery', description: null, position: 0,
-  transitDays: 5, minLeadDays: null,
+  transitDays: 5, minLeadDays: null, estimatedDates: false,
 }
 
 const CTX = {

@@ -36,8 +36,8 @@ const css = `
 // upgrades, priced and dated, exactly as a real basket of several suppliers'
 // items tends to produce.
 const PREVIEW_OFFERS: BasketOffer[] = [
-  { id: 'sooner', title: 'Get everything sooner', extraCost: 13.9, itemCount: 2, detail: 'first estimated by Friday (was Thursday 6th of August)', changes: [] },
-  { id: 'tier:built', title: 'Built or installed for you', extraCost: 66.9, itemCount: 3, detail: 'everything estimated by Friday 11th Sep (was Friday 4th of September)', changes: [] },
+  { id: 'sooner', title: 'Get everything sooner', extraCost: 13.9, itemCount: 2, detail: 'first arrives Friday (was Thursday 6th of August)', changes: [] },
+  { id: 'tier:built', title: 'Built or installed for you', extraCost: 66.9, itemCount: 3, detail: 'everything by Friday 11th Sep (was Friday 4th of September)', changes: [] },
 ]
 
 export function DeliveryBasketOffers({ preview }: { preview?: boolean }) {

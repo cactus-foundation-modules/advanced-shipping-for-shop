@@ -9,7 +9,6 @@
 // arithmetic, not another round of queries.
 import type { CartSummaryLine, CartSummaryNote } from '@/modules/shop/lib/cart-summary'
 import { formatDeliveryByLabel, todayInZone } from '@/modules/advanced-shipping-for-shop/lib/working-days'
-import { estimatedBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 import { computeEstimate } from '@/modules/advanced-shipping-for-shop/lib/estimate'
 import { findTierOption } from '@/modules/advanced-shipping-for-shop/lib/resolve'
 import { getProductDelivery } from '@/modules/advanced-shipping-for-shop/lib/delivery-cache'
@@ -24,6 +23,9 @@ export async function summariseCartDelivery(lines: CartSummaryLine[]): Promise<C
   // ISO dates compare correctly as plain strings, so the latest promised date is
   // simply the largest one.
   let latest: string | null = null
+  // Whether the line setting that last date is on a service that words its
+  // dates as estimates - the whole-basket date is then an estimate too.
+  let latestEstimated = false
   for (const line of lines) {
     const delivery = await getProductDelivery(line.product.id, ctx)
     if (!delivery || delivery.tiers.length === 0) continue
@@ -41,11 +43,13 @@ export async function summariseCartDelivery(lines: CartSummaryLine[]): Promise<C
     // left out rather than guessed at - the basket has bigger news for the
     // shopper on that line than a summary.
     if (!est.available || !est.targetDate) continue
-    if (!latest || est.targetDate > latest) latest = est.targetDate
+    if (!latest || est.targetDate > latest) { latest = est.targetDate; latestEstimated = tier.estimatedDates }
+    else if (est.targetDate === latest && tier.estimatedDates) latestEstimated = true
   }
 
   // Nothing in the basket has a delivery date - a downloads-only cart, say. No
   // note at all beats an empty one.
   if (!latest) return null
-  return { id: 'delivery', text: `${estimatedBy(formatDeliveryByLabel(latest, todayInZone(ctx.now, ctx.timezone)))} for everything` }
+  const by = formatDeliveryByLabel(latest, todayInZone(ctx.now, ctx.timezone))
+  return { id: 'delivery', text: latestEstimated ? `Estimated by ${by} for everything` : `Everything gets to you by ${by}` }
 }

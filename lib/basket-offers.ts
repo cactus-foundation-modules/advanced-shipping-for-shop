@@ -24,7 +24,8 @@ export type BasketOffer = {
   extraCost: number
   itemCount: number
   // Finished copy about what changes and when, e.g.
-  // "first estimated by Friday (was 6 Aug)". Empty when nothing about the dates moves.
+  // "first arrives Friday (was 6 Aug)", or "first estimated by Friday" where a
+  // service it moves to words its dates as estimates. Empty when nothing about the dates moves.
   detail: string
   changes: OfferChange[]
 }
@@ -63,19 +64,20 @@ function describeDates(
   before: { first: string | null; last: string | null },
   after: { first: string | null; last: string | null },
   todayStr: string,
+  estimated: boolean,
 ): string {
   const by = (d: string) => formatDeliveryByLabel(d, todayStr)
   const on = (d: string) => formatDeliveryDate(d)
   if (before.last && after.last && after.last < before.last) {
-    return `everything estimated by ${by(after.last)} (was ${on(before.last)})`
+    return `everything ${estimated ? 'estimated by' : 'by'} ${by(after.last)} (was ${on(before.last)})`
   }
   if (before.first && after.first && after.first < before.first) {
-    return `first estimated by ${by(after.first)} (was ${on(before.first)})`
+    return `first ${estimated ? 'estimated by' : 'arrives'} ${by(after.first)} (was ${on(before.first)})`
   }
   // A service that lands LATER is still worth offering (an assembly service
   // usually does), but the basket must say so plainly rather than bury it.
   if (before.last && after.last && after.last > before.last) {
-    return `everything estimated by ${by(after.last)} (was ${on(before.last)})`
+    return `everything ${estimated ? 'estimated by' : 'by'} ${by(after.last)} (was ${on(before.last)})`
   }
   return ''
 }
@@ -94,6 +96,9 @@ function buildOffer(
   const before: (string | null)[] = []
   const after: (string | null)[] = []
   let extraCost = 0
+  // Any service the offer moves a line onto that words its dates as estimates
+  // makes the offer's dates estimates too.
+  let estimated = false
 
   for (const row of rows) {
     const chosen = pick(row)
@@ -102,6 +107,7 @@ function buildOffer(
     // untouched and keeps its current date on both sides of the comparison.
     if (!chosen || chosen.key === row.current.key) { after.push(row.current.targetDate); continue }
     changes.push({ ref: row.ref, tierKey: chosen.key })
+    if (chosen.estimatedDates) estimated = true
     extraCost += chosen.priceEffective - row.current.priceEffective
     after.push(chosen.targetDate)
   }
@@ -112,7 +118,7 @@ function buildOffer(
     title,
     extraCost: Math.round(extraCost * 100) / 100,
     itemCount: changes.length,
-    detail: describeDates(span(before), span(after), todayStr),
+    detail: describeDates(span(before), span(after), todayStr, estimated),
     changes,
   }
 }

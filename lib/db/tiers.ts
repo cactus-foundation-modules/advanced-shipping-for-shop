@@ -13,6 +13,7 @@ function mapTier(r: Record<string, unknown>): ServiceTier {
     position: Number(r.position),
     transitDays: Number(r.transit_days),
     minLeadDays: r.min_lead_days == null ? null : Number(r.min_lead_days),
+    estimatedDates: r.estimated_dates === true,
   }
 }
 
@@ -57,6 +58,7 @@ export type TierInput = {
   position?: number
   transitDays: number
   minLeadDays: number | null
+  estimatedDates?: boolean
 }
 
 // A key unique across all services. The caller's desired key can already be
@@ -88,10 +90,10 @@ export async function createTier(input: TierInput): Promise<ServiceTier> {
   await prisma.$executeRaw`
     INSERT INTO "ash_service_tiers" (
       "id", "key", "label", "description", "position", "transit_days",
-      "min_lead_days", "created_at", "updated_at"
+      "min_lead_days", "estimated_dates", "created_at", "updated_at"
     ) VALUES (
       ${id}, ${key}, ${input.label}, ${input.description}, ${position},
-      ${input.transitDays}, ${input.minLeadDays}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+      ${input.transitDays}, ${input.minLeadDays}, ${input.estimatedDates ?? false}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
     )
   `
   const row = await getTier(id)
@@ -108,6 +110,7 @@ export async function updateTier(id: string, patch: Partial<TierInput>): Promise
   if (patch.position !== undefined) sets.push(Prisma.sql`"position" = ${patch.position}`)
   if (patch.transitDays !== undefined) sets.push(Prisma.sql`"transit_days" = ${patch.transitDays}`)
   if (patch.minLeadDays !== undefined) sets.push(Prisma.sql`"min_lead_days" = ${patch.minLeadDays}`)
+  if (patch.estimatedDates !== undefined) sets.push(Prisma.sql`"estimated_dates" = ${patch.estimatedDates}`)
   if (sets.length === 0) return
   sets.push(Prisma.sql`"updated_at" = CURRENT_TIMESTAMP`)
   await prisma.$executeRaw`UPDATE "ash_service_tiers" SET ${Prisma.join(sets, ', ')} WHERE "id" = ${id}`

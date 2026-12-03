@@ -385,10 +385,11 @@ const PREVIEW_ITEM: ItemEstimate = {
   isBackorder: false,
   isPreOrder: false,
   tierKey: 'standard',
+  estimatedDates: false,
   tiers: [
-    { key: 'standard', label: 'Standard delivery', description: null, price: '0.00', priceEffective: 0, targetDate: '2026-08-07', targetLabel: 'Fri 7 Aug', targetByLabel: 'Friday' },
-    { key: 'express', label: 'Express delivery', description: null, price: '9.95', priceEffective: 9.95, targetDate: '2026-08-04', targetLabel: 'Tue 4 Aug', targetByLabel: 'Tuesday' },
-    { key: 'installed', label: 'Delivered and installed', description: 'Built in the room of your choice, packaging taken away.', price: '66.00', priceEffective: 66, targetDate: '2026-08-14', targetLabel: 'Fri 14 Aug', targetByLabel: 'Fri 14th' },
+    { key: 'standard', label: 'Standard delivery', description: null, price: '0.00', priceEffective: 0, targetDate: '2026-08-07', targetLabel: 'Fri 7 Aug', targetByLabel: 'Friday', estimatedDates: false },
+    { key: 'express', label: 'Express delivery', description: null, price: '9.95', priceEffective: 9.95, targetDate: '2026-08-04', targetLabel: 'Tue 4 Aug', targetByLabel: 'Tuesday', estimatedDates: false },
+    { key: 'installed', label: 'Delivered and installed', description: 'Built in the room of your choice, packaging taken away.', price: '66.00', priceEffective: 66, targetDate: '2026-08-14', targetLabel: 'Fri 14 Aug', targetByLabel: 'Fri 14th', estimatedDates: false },
   ],
   // One service the preview product's other variations carry and this one does
   // not, so the editor canvas shows the unavailable-service row at its real size

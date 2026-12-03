@@ -65,6 +65,9 @@ export type ServiceTier = {
   position: number
   transitDays: number
   minLeadDays: number | null
+  // Word this service's dates as estimates ("Estimated by Friday") rather than
+  // plainly ("Arrives by Friday") - see lib/tier-labels.ts.
+  estimatedDates: boolean
 }
 
 // Where a service is offered: per-scope price and optional absolute timing

@@ -353,7 +353,7 @@ function TierCard({
 }) {
   const [open, setOpen] = useState(false)
   const [askConfirm, confirmNode] = useAdminConfirm()
-  const [draft, setDraft] = useState({ label: tier.label, description: tier.description ?? '', transitDays: tier.transitDays, minLeadDays: tier.minLeadDays })
+  const [draft, setDraft] = useState({ label: tier.label, description: tier.description ?? '', transitDays: tier.transitDays, minLeadDays: tier.minLeadDays, estimatedDates: tier.estimatedDates })
   const [priceScope, setPriceScope] = useState<{
     scopeType: ScopeType; scopeRef: string | null; price: number; costPrice: number; available: boolean
     transitDays: number | null; minLeadDays: number | null
@@ -380,6 +380,7 @@ function TierCard({
           )}
           <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
             {chips.map((c, i) => (<span key={i} style={pillAccent}>{c}</span>))}
+            {tier.estimatedDates && <span style={pill}>Dates shown as estimates</span>}
             <span style={pill}>{priceSummary}</span>
           </div>
         </div>
@@ -440,8 +441,12 @@ function TierCard({
               </label>
             </div>
             <p style={help}>Working days from dispatch to the door. A price row below can give this service a different delivery time for just that shipping attribute or category.</p>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.8125rem', marginTop: '0.75rem' }}>
+              <input type="checkbox" checked={draft.estimatedDates} onChange={(e) => setDraft({ ...draft, estimatedDates: e.target.checked })} /> Show dates as estimates
+            </label>
+            <p style={help}>Shoppers see &ldquo;Estimated by Friday&rdquo; for this service instead of &ldquo;Arrives by Friday&rdquo;, on the product page, in the basket, at checkout and on the order. For a service whose day is a forecast rather than a booking.</p>
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.875rem' }}>
-              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => send(base, 'PATCH', { label: draft.label, description: draft.description.trim() || null, transitDays: draft.transitDays, minLeadDays: draft.minLeadDays })}>Save changes</button>
+              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => send(base, 'PATCH', { label: draft.label, description: draft.description.trim() || null, transitDays: draft.transitDays, minLeadDays: draft.minLeadDays, estimatedDates: draft.estimatedDates })}>Save changes</button>
               <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={async () => { if (await askConfirm({ title: `Delete the "${tier.label}" service?`, message: 'Its prices go with it.' })) void send(base, 'DELETE') }}>Delete service</button>
             </div>
           </fieldset>

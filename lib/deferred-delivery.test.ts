@@ -41,7 +41,8 @@ describe('unpaidDeliveryValue', () => {
 
 describe('paidDeliveryValue', () => {
   it('reads exactly as the basket promised it', () => {
-    expect(paidDeliveryValue('Standard Delivery', '2026-07-29')).toBe('Standard Delivery, estimated by Wednesday 29th of July')
+    expect(paidDeliveryValue('Standard Delivery', '2026-07-29')).toBe('Standard Delivery - by Wednesday 29th of July')
+    expect(paidDeliveryValue('Booth Delivery', '2026-07-29', true)).toBe('Booth Delivery, estimated by Wednesday 29th of July')
   })
 })
 

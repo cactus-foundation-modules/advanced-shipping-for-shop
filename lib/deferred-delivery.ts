@@ -13,7 +13,6 @@
 // as a lead time, counted from whenever the money lands - and becomes a date
 // again the moment it does.
 import { formatDeliveryDate } from '@/modules/advanced-shipping-for-shop/lib/working-days'
-import { serviceEstimatedBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 
 // What the cart-line resolver snapshots onto the order line so the promise can be
 // restated later without re-reading it out of its own sentence. Namespaced,
@@ -34,6 +33,9 @@ export type DeliveryLineState = {
   leadDays: number
   // The date quoted when the order was placed, kept for the audit trail.
   targetDate: string
+  // The service words its dates as estimates (lib/tier-labels.ts). Absent on
+  // lines written before the switch existed, which read as plain dates.
+  estimatedDates?: boolean
   // The date the line was re-dated to when the money landed (see
   // lib/order-payment-state.ts), which is the promise that stands from then on.
   // Absent until then, and on every line paid before this was kept - where the
@@ -91,10 +93,12 @@ export function unpaidDeliveryValue(state: DeliveryLineState): string {
   return `${state.tierText} - ${formatWorkingDays(state.leadDays)} from when your payment reaches us`
 }
 
-// What a paid line says: the ordinary estimate again, on a date counted from the
-// day the money actually arrived.
-export function paidDeliveryValue(tierText: string, targetDate: string): string {
-  return serviceEstimatedBy(tierText, formatDeliveryDate(targetDate))
+// What a paid line says: the ordinary promise again, on a date counted from the
+// day the money actually arrived. A service switched to estimated dates says so
+// ("Booth Delivery, estimated by ..."); every other keeps the plain form.
+export function paidDeliveryValue(tierText: string, targetDate: string, estimated = false): string {
+  const date = formatDeliveryDate(targetDate)
+  return estimated ? `${tierText}, estimated by ${date}` : `${tierText} - by ${date}`
 }
 
 // The checkout's one sentence about a method that does not take the money now.

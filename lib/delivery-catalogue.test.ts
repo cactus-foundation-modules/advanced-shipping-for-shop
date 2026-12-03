@@ -52,7 +52,7 @@ const {
 } = await import('@/modules/advanced-shipping-for-shop/lib/delivery-catalogue')
 
 function tier(id: string, key: string, label: string, extra: Partial<ServiceTier> = {}): ServiceTier {
-  return { id, key, label, description: null, position: 0, transitDays: 2, minLeadDays: null, ...extra }
+  return { id, key, label, description: null, position: 0, transitDays: 2, minLeadDays: null, estimatedDates: false, ...extra }
 }
 
 function scopeConfig(tierId: string, scopeType: TierScopeConfig['scopeType'], scopeRef: string | null, price: string, extra: Partial<TierScopeConfig> = {}): TierScopeConfig {

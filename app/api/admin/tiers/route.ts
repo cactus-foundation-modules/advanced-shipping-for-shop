@@ -12,6 +12,7 @@ export const TierBody = z.object({
   position: z.number().int().optional(),
   transitDays: z.number().int().min(0).max(365),
   minLeadDays: z.number().int().min(0).max(365).nullable(),
+  estimatedDates: z.boolean().optional(),
 })
 
 export async function GET() {

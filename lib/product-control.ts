@@ -55,16 +55,16 @@ export function buildProductTierControl(
       const wordingOn = (side: TaxViewSide) => {
         const price = taxView ? taxViewAmount(t.priceEffective, taxView, side) : t.priceEffective
         return {
-          label: tierOptionLabel(t.label, price, currencySymbol, t.targetByLabel),
-          priceLabel: tierOptionSummary(t.label, price, currencySymbol, t.targetByLabel, t.targetLabel).priceLabel,
+          label: tierOptionLabel(t.label, price, currencySymbol, t.targetByLabel, t.estimatedDates),
+          priceLabel: tierOptionSummary(t.label, price, currencySymbol, t.targetByLabel, t.targetLabel, t.estimatedDates).priceLabel,
         }
       }
       return {
         value: t.key,
-        label: tierOptionLabel(t.label, t.priceEffective, currencySymbol, t.targetByLabel),
+        label: tierOptionLabel(t.label, t.priceEffective, currencySymbol, t.targetByLabel, t.estimatedDates),
         priceAdjust: t.priceEffective,
         description: t.description ?? undefined,
-        summary: tierOptionSummary(t.label, t.priceEffective, currencySymbol, t.targetByLabel, t.targetLabel),
+        summary: tierOptionSummary(t.label, t.priceEffective, currencySymbol, t.targetByLabel, t.targetLabel, t.estimatedDates),
         // Both sides where the shopper's VAT switch is on; shop's picker prints
         // them and the stylesheet shows one.
         ...(taxView ? { taxSides: { defaultSide: taxView.defaultSide, ex: wordingOn('ex'), inc: wordingOn('inc') } } : {}),

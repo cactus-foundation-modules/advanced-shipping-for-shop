@@ -65,6 +65,8 @@ export type TierOption = {
   // cart-line resolver; the product page's picker has only this API to read, so
   // it rides along here and the two cannot end up saying different things.
   targetByLabel: string | null
+  // This service words its dates as estimates ("Estimated by ...").
+  estimatedDates: boolean
 }
 
 // A service this product cannot have, but another variation of the same listing
@@ -102,6 +104,8 @@ export type ItemEstimate = {
   isBackorder: boolean
   isPreOrder: boolean
   tierKey: string | null
+  // The chosen service words its dates as estimates ("Estimated by ...").
+  estimatedDates: boolean
   tiers: TierOption[]
   // Only ever populated for a caller that asked (`variantAlternatives`), and only
   // on a listing that has variations. Absent everywhere else, so no existing
@@ -122,6 +126,9 @@ export type GroupedDelivery = {
   count: number
   names: string[]
   tierLabels: string[]
+  // At least one service landing on this date words its dates as estimates, so
+  // the group's date is said as one.
+  estimatedDates: boolean
 }
 
 export type EstimateResult = {
@@ -156,6 +163,7 @@ const EMPTY_ITEM = (productId: string, ref: string | null, name: string | null):
   isBackorder: false,
   isPreOrder: false,
   tierKey: null,
+  estimatedDates: false,
   tiers: [],
 })
 
@@ -385,7 +393,7 @@ export async function estimateItems(inputs: EstimateItemInput[], now: Date = new
   const items: ItemEstimate[] = []
   // Per arrival date: how many units land then, which products they are, and on
   // which services. Sets, so three of the same chair reads as one product name.
-  const grouped = new Map<string, { count: number; names: Set<string>; tierLabels: Set<string> }>()
+  const grouped = new Map<string, { count: number; names: Set<string>; tierLabels: Set<string>; estimatedDates: boolean }>()
 
   for (const input of inputs) {
     const ref = input.ref ?? null
@@ -431,6 +439,7 @@ export async function estimateItems(inputs: EstimateItemInput[], now: Date = new
       isBackorder: est.isBackorder,
       isPreOrder: est.isPreOrder,
       tierKey,
+      estimatedDates: tierOption.estimatedDates,
       // Every service costed and dated for this line, not just the chosen one -
       // the estimates are IO-free arithmetic over data already resolved, and a
       // basket offering "everything sooner" needs all of them to compare.
@@ -456,6 +465,7 @@ export async function estimateItems(inputs: EstimateItemInput[], now: Date = new
           targetDate: dated,
           targetLabel: dated ? formatDeliveryDate(dated) : null,
           targetByLabel: dated ? formatDeliveryByLabel(dated, todayStr) : null,
+          estimatedDates: t.estimatedDates,
         }
       }),
       ...(otherTiers?.length ? { otherTiers } : null),
@@ -463,7 +473,8 @@ export async function estimateItems(inputs: EstimateItemInput[], now: Date = new
     })
 
     if (est.available && est.targetDate) {
-      const bucket = grouped.get(est.targetDate) ?? { count: 0, names: new Set<string>(), tierLabels: new Set<string>() }
+      const bucket = grouped.get(est.targetDate) ?? { count: 0, names: new Set<string>(), tierLabels: new Set<string>(), estimatedDates: false }
+      if (tierOption.estimatedDates) bucket.estimatedDates = true
       bucket.count += Math.max(1, input.quantity ?? 1)
       if (name) bucket.names.add(name)
       bucket.tierLabels.add(tierOption.label)
@@ -479,6 +490,7 @@ export async function estimateItems(inputs: EstimateItemInput[], now: Date = new
       count: bucket.count,
       names: [...bucket.names],
       tierLabels: [...bucket.tierLabels],
+      estimatedDates: bucket.estimatedDates,
     }))
 
   return { items, deliveries: deliveriesSummary, controlStyle: settings.cartControlStyle, today: todayStr }

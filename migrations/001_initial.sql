@@ -46,7 +46,8 @@ INSERT INTO "ash_settings" ("id") VALUES ('singleton') ON CONFLICT ("id") DO NOT
 -- top of the shop-wide dispatch timing; `min_lead_days` floors the whole
 -- estimate at a working-day minimum (e.g. full installation ~10 days), never
 -- brings it in. `description` is shopper-facing copy shown beside the service
--- wherever it is offered.
+-- wherever it is offered. `estimated_dates` words this service's dates as
+-- estimates ("Estimated by Friday") rather than plainly ("Arrives by Friday").
 CREATE TABLE IF NOT EXISTS "ash_service_tiers" (
     "id" TEXT NOT NULL,
     "key" TEXT NOT NULL,
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS "ash_service_tiers" (
     "position" INTEGER NOT NULL DEFAULT 0,
     "transit_days" INTEGER NOT NULL DEFAULT 0,
     "min_lead_days" INTEGER,
+    "estimated_dates" BOOLEAN NOT NULL DEFAULT false,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "ash_service_tiers_pkey" PRIMARY KEY ("id")

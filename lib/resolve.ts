@@ -37,6 +37,9 @@ export type ResolvedTierOption = {
   price: string // decimal string, "10.00" - the SALES price, charged to the shopper
   costPrice: string // decimal string - what the shop pays; never shown to a shopper
   available: boolean
+  // The service's own "show dates as estimates" switch, carried so every
+  // surface words this service's date the same way (lib/tier-labels.ts).
+  estimatedDates: boolean
   modifiers: ResolvedTier
 }
 
@@ -310,6 +313,7 @@ export async function resolveProductDeliveries(
         key: tier.key,
         label: tier.label,
         description: tier.description,
+        estimatedDates: tier.estimatedDates,
         price: winningConfig ? winningConfig.price : '0.00',
         costPrice: winningConfig ? winningConfig.costPrice : '0.00',
         available: true,

@@ -10,6 +10,7 @@ function opt(price: string): ResolvedTierOption {
     price,
     costPrice: '0.00',
     available: true,
+    estimatedDates: false,
     modifiers: { transitDays: 0, minLeadDays: null },
   }
 }
@@ -35,9 +36,18 @@ describe('effectiveTierPrice', () => {
 describe('tierOptionSummary', () => {
   it('leads on the date and drops the service to a qualifier', () => {
     expect(tierOptionSummary('Flat-pack', 0, '£', 'Friday', 'Fri 8 Aug')).toEqual({
-      headline: 'Estimated by Fri 8 Aug',
+      headline: 'Arrives by Fri 8 Aug',
       secondary: 'Flat-pack',
-      switchLabel: 'Flat-pack, estimated by Friday',
+      switchLabel: 'Flat-pack by Friday',
+      priceLabel: 'Free',
+    })
+  })
+
+  it('words the date as an estimate for a service switched to estimated dates', () => {
+    expect(tierOptionSummary('Booth delivery', 0, '£', 'Friday', 'Fri 8 Aug', true)).toEqual({
+      headline: 'Estimated by Fri 8 Aug',
+      secondary: 'Booth delivery',
+      switchLabel: 'Booth delivery, estimated by Friday',
       priceLabel: 'Free',
     })
   })

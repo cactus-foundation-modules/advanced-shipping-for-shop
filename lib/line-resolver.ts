@@ -13,7 +13,7 @@ import { computeEstimate, effectiveShipDays } from '@/modules/advanced-shipping-
 import { DELIVERY_FIELD_LABEL, DELIVERY_META_KEY, paidDeliveryValue, type DeliveryLineState } from '@/modules/advanced-shipping-for-shop/lib/deferred-delivery'
 import { findTierOption, resolveProductDeliveries, type ProductDelivery, type ResolveContext } from '@/modules/advanced-shipping-for-shop/lib/resolve'
 import { DELIVERY_COST_META_KEY, deliveryCostState } from '@/modules/advanced-shipping-for-shop/lib/delivery-cost'
-import { effectiveTierPrice, estimatedBy, tierOptionLabel, tierOptionSummary } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
+import { dateBy, effectiveTierPrice, tierOptionLabel, tierOptionSummary } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 import { getProductDelivery, prefetchProductDeliveries } from '@/modules/advanced-shipping-for-shop/lib/delivery-cache'
 import { getResolveContext } from '@/modules/advanced-shipping-for-shop/lib/context'
 import { getSettingsCached } from '@/modules/advanced-shipping-for-shop/lib/db/settings'
@@ -128,7 +128,8 @@ export async function resolveShippingTierLineMeta(
     // price optimistically the instant the shopper picks a service, before the
     // server re-validate confirms it. Older shops simply ignore the field.
     // Each option's own promised date is baked into its label ("Express
-    // Delivery, estimated by Monday (+£4.95)") so the shopper sees when every service lands
+    // Delivery by Monday (+£4.95)", or "..., estimated by Monday" on a service
+    // switched to estimated dates) so the shopper sees when every service lands
     // without picking it - one estimate per service, all cheap and IO-free. The
     // service's own description rides along for a new-enough shop to show under
     // the option; an older shop ignores it.
@@ -146,12 +147,12 @@ export async function resolveShippingTierLineMeta(
       const eff = effectiveTierPrice(t)
       return {
         value: t.key,
-        label: tierOptionLabel(t.label, shown(eff), currencySymbol, byLabel),
+        label: tierOptionLabel(t.label, shown(eff), currencySymbol, byLabel, t.estimatedDates),
         priceAdjust: eff,
         description: t.description ?? undefined,
         // The same wording pre-split for the summary presentation. A shop too
         // old to read it ignores the field and renders from `label` as before.
-        summary: tierOptionSummary(t.label, shown(eff), currencySymbol, byLabel, dateLabel),
+        summary: tierOptionSummary(t.label, shown(eff), currencySymbol, byLabel, dateLabel, t.estimatedDates),
       }
     }),
     // The shop owner picks the basket's picker in Delivery settings: the chosen
@@ -172,7 +173,7 @@ export async function resolveShippingTierLineMeta(
   }
 
   const tierText = tierOption.label
-  const deliveryValue = est.targetDate ? paidDeliveryValue(tierText, est.targetDate) : tierText
+  const deliveryValue = est.targetDate ? paidDeliveryValue(tierText, est.targetDate, tierOption.estimatedDates) : tierText
   const fields = [{ label: DELIVERY_FIELD_LABEL, value: deliveryValue }]
 
   // The same promise as a bucket shop can list the order by: everything landing
@@ -193,7 +194,7 @@ export async function resolveShippingTierLineMeta(
     ? {
         id: est.targetDate,
         sort: est.targetDate,
-        heading: estimatedBy(formatDeliveryDate(est.targetDate)),
+        heading: dateBy(formatDeliveryDate(est.targetDate), tierOption.estimatedDates),
         uniformHeading: deliveryValue,
         detail: tierText,
         fieldLabel: DELIVERY_FIELD_LABEL,
@@ -213,6 +214,9 @@ export async function resolveShippingTierLineMeta(
         leadDays: workingDaysBetween(todayStr, est.targetDate, ctx.holidays, effectiveShipDays(settings)),
         targetDate: est.targetDate,
         isPreOrder: est.isPreOrder,
+        // Kept so a re-dated line (paid later by bank transfer) is worded the
+        // way it was quoted.
+        estimatedDates: tierOption.estimatedDates,
       }
     : null
 

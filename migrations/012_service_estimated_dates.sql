@@ -1,0 +1,12 @@
+-- Advanced Shipping for Shop - a service can word its dates as estimates.
+--
+-- By default a delivery date is stated plainly ("Arrives by Friday"). Some
+-- services are honestly a forecast - made to order, or brought by a carrier the
+-- shop cannot hold to a day - and the owner wants those to say "Estimated by
+-- Friday" instead, everywhere the date appears, without changing how every
+-- other service reads. One switch per service, off by default, so nothing on an
+-- existing install changes until somebody ticks it.
+--
+-- 001 carries the same column for fresh installs, so this is a harmless no-op
+-- there. Idempotent, safe to re-run on every deploy.
+ALTER TABLE "ash_service_tiers" ADD COLUMN IF NOT EXISTS "estimated_dates" BOOLEAN NOT NULL DEFAULT false;
