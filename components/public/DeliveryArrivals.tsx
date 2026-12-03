@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getCart, cartLineKey, subscribeCart } from '@/modules/shop/components/public/cart'
 import { postCartValidate } from '@/modules/shop/components/public/validated-cache'
 import type { GroupedDelivery, ItemEstimate } from '@/modules/advanced-shipping-for-shop/lib/estimate-service'
+import { estimatedBy, serviceEstimatedBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 
 const css = `
 .ash-arr{margin:20px 0;background:var(--color-bg-subtle);border-radius:12px;padding:1.5rem}
@@ -196,7 +197,7 @@ export function DeliveryArrivals({ preview, note, itemDisplay }: { preview?: boo
     <>
       <style>{css}</style>
       <section className="ash-arr" aria-label="When your order arrives">
-        <h2 className="ash-arr-h">Everything arrives by {complete.label}</h2>
+        <h2 className="ash-arr-h">{estimatedBy(complete.label)} for everything</h2>
         <div className="ash-arr-g">
           {groups.map((group) => (
             <div key={group.date} className="ash-arr-c">
@@ -204,7 +205,7 @@ export function DeliveryArrivals({ preview, note, itemDisplay }: { preview?: boo
                   one; a mixed group just states the date, since naming one of
                   several services would misdescribe the rest. */}
               <p className="ash-arr-d">
-                {group.tierLabels.length === 1 ? `${group.tierLabels[0]} by ${group.label}` : `Arrives by ${group.label}`}
+                {group.tierLabels.length === 1 ? serviceEstimatedBy(group.tierLabels[0]!, group.label) : estimatedBy(group.label)}
               </p>
               {(items[group.date]?.length ?? 0) > 0 ? (
                 <div className="ash-arr-ph">

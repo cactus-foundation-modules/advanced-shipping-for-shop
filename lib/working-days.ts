@@ -140,8 +140,8 @@ export function workingDaysBetween(from: string, to: string, holidays: Set<strin
 
 // "Friday 7th of August" - the storefront delivery-line format, spelled out in
 // full. Built from the calendar date's own parts (no timezone), so it reads the
-// same wherever it renders. This is the "arrives by" date: it is the one a
-// shopper reads as a promise, so it says the whole thing rather than an
+// same wherever it renders. This is the "estimated by" date: the one a shopper
+// plans around, so it says the whole thing rather than an
 // abbreviation they have to decode. The deliberately-short `formatDeliveryByLabel`
 // below is the one for tight spaces (switch chips, the sticky bar).
 export function formatDeliveryDate(dateStr: string): string {

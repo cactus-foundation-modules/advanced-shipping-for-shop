@@ -18,8 +18,21 @@ export function effectiveTierPrice(t: PricedTier): number {
   return Math.round((Number(t.price) || 0) * 100) / 100
 }
 
+// Every delivery date a shopper reads is an estimate - the courier's day, counted in
+// working days from dispatch - so it is worded as one wherever it appears: the
+// product page, the basket, the checkout's delivery groups and the order line
+// itself. The date on its own, and a service with its date, built here and only
+// here so no surface can drift back to sounding like a promise.
+export function estimatedBy(date: string): string {
+  return `Estimated by ${date}`
+}
+
+export function serviceEstimatedBy(service: string, date: string): string {
+  return `${service}, estimated by ${date}`
+}
+
 export function tierOptionLabel(label: string, price: number, symbol: string, byLabel: string | null): string {
-  const base = byLabel ? `${label} by ${byLabel}` : label
+  const base = byLabel ? serviceEstimatedBy(label, byLabel) : label
   if (price <= 0) return `${base} (included)`
   return `${base} (+${symbol}${price.toFixed(2)})`
 }
@@ -33,9 +46,9 @@ export function tierOptionSummary(
   label: string, price: number, symbol: string, byLabel: string | null, dateLabel: string | null,
 ) {
   return {
-    headline: dateLabel ? `Arrives by ${dateLabel}` : label,
+    headline: dateLabel ? estimatedBy(dateLabel) : label,
     secondary: dateLabel ? label : undefined,
-    switchLabel: byLabel ? `${label} by ${byLabel}` : label,
+    switchLabel: byLabel ? serviceEstimatedBy(label, byLabel) : label,
     priceLabel: price <= 0 ? 'Free' : `+${symbol}${price.toFixed(2)}`,
   }
 }

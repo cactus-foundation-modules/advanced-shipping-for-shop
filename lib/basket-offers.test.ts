@@ -54,7 +54,7 @@ describe('buildBasketOffers', () => {
     // Both lines move from 20 Aug to 7 Aug, so the LAST date is what improves.
     // Inside a week the date reads as a bare weekday, which is the whole point
     // of formatDeliveryByLabel - "Friday" beats "Friday 7th August" on a chip.
-    expect(sooner!.detail).toBe('everything by Friday (was Thursday 20th of August)')
+    expect(sooner!.detail).toBe('everything estimated by Friday (was Thursday 20th of August)')
     expect(sooner!.changes).toEqual([{ ref: 'a', tierKey: 'fast' }, { ref: 'b', tierKey: 'fast' }])
   })
 
@@ -81,7 +81,7 @@ describe('buildBasketOffers', () => {
     expect(built!.title).toBe('Built or installed for you')
     expect(built!.itemCount).toBe(3)
     expect(built!.extraCost).toBe(66.9)
-    expect(built!.detail).toBe('everything by Friday 11th Sep (was Thursday 20th of August)')
+    expect(built!.detail).toBe('everything estimated by Friday 11th Sep (was Thursday 20th of August)')
   })
 
   it('does not offer a service the whole basket is already on', () => {

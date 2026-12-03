@@ -1,6 +1,6 @@
 'use client'
 
-// The storefront "Delivery by <date>" line. A client island so it needs no
+// The storefront "Estimated by <date>" line. A client island so it needs no
 // server product context (shop only hands `_ctx` to its own detail parts): it
 // reads the product slug from the URL, asks the estimate API for the standard
 // tier's date, and shows a live countdown to the dispatch cut-off. When the
@@ -96,12 +96,12 @@ export function DeliveryEstimate({ slug: slugProp, preview }: { slug?: string; p
     <>
       <style>{css}</style>
       <p className="ash-delivery">
-        {'Delivery by '}
+        {'Estimated by '}
         <span className="ash-delivery-date">{estimate.targetLabel}</span>
         {estimate.isBackorder ? ' (on backorder)' : ''}
         {estimate.isPreOrder ? ' (pre-order)' : ''}
         {beforeCutoff && (
-          <span className="ash-delivery-note">Order within {formatCountdown(remaining!)} to get it by then.</span>
+          <span className="ash-delivery-note">Order within {formatCountdown(remaining!)} for this estimate.</span>
         )}
       </p>
     </>

@@ -9,6 +9,7 @@
 // arithmetic, not another round of queries.
 import type { CartSummaryLine, CartSummaryNote } from '@/modules/shop/lib/cart-summary'
 import { formatDeliveryByLabel, todayInZone } from '@/modules/advanced-shipping-for-shop/lib/working-days'
+import { estimatedBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 import { computeEstimate } from '@/modules/advanced-shipping-for-shop/lib/estimate'
 import { findTierOption } from '@/modules/advanced-shipping-for-shop/lib/resolve'
 import { getProductDelivery } from '@/modules/advanced-shipping-for-shop/lib/delivery-cache'
@@ -46,5 +47,5 @@ export async function summariseCartDelivery(lines: CartSummaryLine[]): Promise<C
   // Nothing in the basket has a delivery date - a downloads-only cart, say. No
   // note at all beats an empty one.
   if (!latest) return null
-  return { id: 'delivery', text: `Everything gets to you by ${formatDeliveryByLabel(latest, todayInZone(ctx.now, ctx.timezone))}` }
+  return { id: 'delivery', text: `${estimatedBy(formatDeliveryByLabel(latest, todayInZone(ctx.now, ctx.timezone)))} for everything` }
 }

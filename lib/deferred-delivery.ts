@@ -13,6 +13,7 @@
 // as a lead time, counted from whenever the money lands - and becomes a date
 // again the moment it does.
 import { formatDeliveryDate } from '@/modules/advanced-shipping-for-shop/lib/working-days'
+import { serviceEstimatedBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 
 // What the cart-line resolver snapshots onto the order line so the promise can be
 // restated later without re-reading it out of its own sentence. Namespaced,
@@ -90,10 +91,10 @@ export function unpaidDeliveryValue(state: DeliveryLineState): string {
   return `${state.tierText} - ${formatWorkingDays(state.leadDays)} from when your payment reaches us`
 }
 
-// What a paid line says: the ordinary promise again, on a date counted from the
+// What a paid line says: the ordinary estimate again, on a date counted from the
 // day the money actually arrived.
 export function paidDeliveryValue(tierText: string, targetDate: string): string {
-  return `${tierText} - by ${formatDeliveryDate(targetDate)}`
+  return serviceEstimatedBy(tierText, formatDeliveryDate(targetDate))
 }
 
 // The checkout's one sentence about a method that does not take the money now.

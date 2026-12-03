@@ -24,7 +24,7 @@ export type BasketOffer = {
   extraCost: number
   itemCount: number
   // Finished copy about what changes and when, e.g.
-  // "first arrives Friday (was 6 Aug)". Empty when nothing about the dates moves.
+  // "first estimated by Friday (was 6 Aug)". Empty when nothing about the dates moves.
   detail: string
   changes: OfferChange[]
 }
@@ -67,15 +67,15 @@ function describeDates(
   const by = (d: string) => formatDeliveryByLabel(d, todayStr)
   const on = (d: string) => formatDeliveryDate(d)
   if (before.last && after.last && after.last < before.last) {
-    return `everything by ${by(after.last)} (was ${on(before.last)})`
+    return `everything estimated by ${by(after.last)} (was ${on(before.last)})`
   }
   if (before.first && after.first && after.first < before.first) {
-    return `first arrives ${by(after.first)} (was ${on(before.first)})`
+    return `first estimated by ${by(after.first)} (was ${on(before.first)})`
   }
   // A service that lands LATER is still worth offering (an assembly service
   // usually does), but the basket must say so plainly rather than bury it.
   if (before.last && after.last && after.last > before.last) {
-    return `everything by ${by(after.last)} (was ${on(before.last)})`
+    return `everything estimated by ${by(after.last)} (was ${on(before.last)})`
   }
   return ''
 }

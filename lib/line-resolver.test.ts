@@ -35,9 +35,9 @@ describe('effectiveTierPrice', () => {
 describe('tierOptionSummary', () => {
   it('leads on the date and drops the service to a qualifier', () => {
     expect(tierOptionSummary('Flat-pack', 0, '£', 'Friday', 'Fri 8 Aug')).toEqual({
-      headline: 'Arrives by Fri 8 Aug',
+      headline: 'Estimated by Fri 8 Aug',
       secondary: 'Flat-pack',
-      switchLabel: 'Flat-pack by Friday',
+      switchLabel: 'Flat-pack, estimated by Friday',
       priceLabel: 'Free',
     })
   })
