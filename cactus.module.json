@@ -1,13 +1,13 @@
 {
   "name": "advanced-shipping-for-shop",
-  "version": "0.1.68",
+  "version": "0.1.69",
   "tablePrefix": "ash_",
   "description": "Advanced delivery dates and per-item delivery services for the Shop: concrete working-day delivery estimates keyed on supplier, category and product range, with a cart-time delivery-and-assembly service picker priced into the order.",
   "requiresCoreVersion": "0.5.1772",
   "requiresModules": [
     {
       "name": "shop",
-      "minVersion": "0.1.451"
+      "minVersion": "0.1.570"
     },
     {
       "name": "product-attributes-for-shop",

@@ -30,9 +30,11 @@ import { addWorkingDays, nextWorkingDay, todayInZone } from '@/modules/advanced-
 import {
   DELIVERY_FIELD_LABEL,
   DELIVERY_META_KEY,
+  datedDeliveryBatch,
   deferredPaymentNote,
   paidDeliveryValue,
   readDeliveryLineState,
+  unpaidDeliveryBatch,
   unpaidDeliveryValue,
   type DeliveryLineState,
 } from '@/modules/advanced-shipping-for-shop/lib/deferred-delivery'
@@ -56,7 +58,14 @@ export async function restateDeliveryForPayment(
 
   if (!paid) {
     for (const { item, state } of ours) {
-      fields.push({ itemId: item.id, fields: [{ label: DELIVERY_FIELD_LABEL, value: unpaidDeliveryValue(state) }] })
+      // The bucket moves with the field: shop hides the field under the batch
+      // heading, so a heading still naming the quoted date would be the only
+      // thing the shopper reads.
+      fields.push({
+        itemId: item.id,
+        fields: [{ label: DELIVERY_FIELD_LABEL, value: unpaidDeliveryValue(state) }],
+        batch: unpaidDeliveryBatch(state),
+      })
     }
     // The checkout sentence, on the other hand, is only worth saying about a
     // method that hands the shopper a job. On card, or on a bank payment
@@ -115,6 +124,10 @@ export async function restateDeliveryForPayment(
       // one rather than over it, so the orders list can say when the line is
       // due without parsing it back out of the wording (lib/order-line-due-date.ts).
       data: { [DELIVERY_META_KEY]: { ...state, paidTargetDate: targetDate } },
+      // And the bucket the line is listed under, re-dated with it - otherwise
+      // the order lists the line under the quoted date's heading while its own
+      // (hidden) field says the new one. A shop too old to read it ignores it.
+      batch: datedDeliveryBatch(state.tierText, targetDate, state.estimatedDates === true),
     })
   }
 

@@ -10,10 +10,10 @@ import { getShopConfigCached } from '@/modules/shop/lib/config'
 import { makeDisplayAdjuster, resolveTaxDisplay } from '@/modules/shop/lib/tax-display'
 import { formatDeliveryDate, formatDeliveryByLabel, todayInZone, workingDaysBetween } from '@/modules/advanced-shipping-for-shop/lib/working-days'
 import { computeEstimate, effectiveShipDays } from '@/modules/advanced-shipping-for-shop/lib/estimate'
-import { DELIVERY_FIELD_LABEL, DELIVERY_META_KEY, paidDeliveryValue, type DeliveryLineState } from '@/modules/advanced-shipping-for-shop/lib/deferred-delivery'
+import { DELIVERY_FIELD_LABEL, DELIVERY_META_KEY, datedDeliveryBatch, paidDeliveryValue, type DeliveryLineState } from '@/modules/advanced-shipping-for-shop/lib/deferred-delivery'
 import { findTierOption, resolveProductDeliveries, type ProductDelivery, type ResolveContext } from '@/modules/advanced-shipping-for-shop/lib/resolve'
 import { DELIVERY_COST_META_KEY, deliveryCostState } from '@/modules/advanced-shipping-for-shop/lib/delivery-cost'
-import { dateBy, effectiveTierPrice, tierOptionLabel, tierOptionSummary } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
+import { effectiveTierPrice, tierOptionLabel, tierOptionSummary } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 import { getProductDelivery, prefetchProductDeliveries } from '@/modules/advanced-shipping-for-shop/lib/delivery-cache'
 import { getResolveContext } from '@/modules/advanced-shipping-for-shop/lib/context'
 import { getSettingsCached } from '@/modules/advanced-shipping-for-shop/lib/db/settings'
@@ -190,16 +190,12 @@ export async function resolveShippingTierLineMeta(
   // product, which is what saying it once over the group is for.
   // A shop too old to read a batch ignores it and shows the field per line as
   // before.
-  const batch = est.targetDate
-    ? {
-        id: est.targetDate,
-        sort: est.targetDate,
-        heading: dateBy(formatDeliveryDate(est.targetDate), tierOption.estimatedDates),
-        uniformHeading: deliveryValue,
-        detail: tierText,
-        fieldLabel: DELIVERY_FIELD_LABEL,
-      }
-    : null
+  // The wording lives beside the field's in lib/deferred-delivery.ts, so the
+  // payment restatement re-dates both from the same place. `estimated` tells
+  // shop the date is a forecast, so the order emails can say so rather than
+  // calling it a "by" date; it is only written when true, and a shop too old to
+  // read it ignores it.
+  const batch = est.targetDate ? datedDeliveryBatch(tierText, est.targetDate, tierOption.estimatedDates) : null
 
   // The same promise in machine-readable form, carried onto the order line so it
   // can be restated later without anyone parsing the sentence above back apart.

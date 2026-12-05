@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import {
   DELIVERY_META_KEY,
+  datedDeliveryBatch,
   deferredPaymentNote,
   formatWorkingDays,
   isDeliveryLineState,
   lineDueDate,
   paidDeliveryValue,
   readDeliveryLineState,
+  unpaidDeliveryBatch,
   unpaidDeliveryValue,
   type DeliveryLineState,
 } from '@/modules/advanced-shipping-for-shop/lib/deferred-delivery'
@@ -88,5 +90,57 @@ describe('lineDueDate', () => {
   })
   it('refuses a re-dated day that is not text', () => {
     expect(isDeliveryLineState({ ...STATE, paidTargetDate: 20260804 })).toBe(false)
+  })
+})
+
+describe('datedDeliveryBatch', () => {
+  it('buckets by the date and states it the same way as the field', () => {
+    expect(datedDeliveryBatch('Installation', '2026-11-17')).toEqual({
+      id: '2026-11-17',
+      sort: '2026-11-17',
+      heading: 'Arrives by Tuesday 17th of November',
+      uniformHeading: paidDeliveryValue('Installation', '2026-11-17'),
+      detail: 'Installation',
+      fieldLabel: 'Delivery',
+    })
+  })
+
+  it('carries the estimated flag, and words both headings as an estimate', () => {
+    const batch = datedDeliveryBatch('Booth Delivery', '2026-11-17', true)
+    expect(batch.estimated).toBe(true)
+    expect(batch.heading).toBe('Estimated by Tuesday 17th of November')
+    expect(batch.uniformHeading).toBe('Booth Delivery, estimated by Tuesday 17th of November')
+  })
+
+  it('writes no estimated key at all on a plain date', () => {
+    expect('estimated' in datedDeliveryBatch('Standard Delivery', '2026-11-17')).toBe(false)
+  })
+})
+
+describe('unpaidDeliveryBatch', () => {
+  it('buckets by the lead time, never by the quoted date', () => {
+    const batch = unpaidDeliveryBatch(STATE)
+    expect(batch.id).toBe('lead:5')
+    expect(batch.id).not.toContain(STATE.targetDate)
+    expect(batch.heading).toBe('5 working days from when your payment reaches us')
+    expect(batch.uniformHeading).toBe(unpaidDeliveryValue(STATE))
+    expect(batch.detail).toBe('Standard Delivery')
+    expect(batch.fieldLabel).toBe('Delivery')
+  })
+
+  it('sorts shorter leads first and after any dated bucket', () => {
+    const five = unpaidDeliveryBatch(STATE).sort
+    const twelve = unpaidDeliveryBatch({ ...STATE, leadDays: 12 }).sort
+    expect(five < twelve).toBe(true)
+    expect(datedDeliveryBatch('Standard Delivery', '2099-12-31').sort < five).toBe(true)
+  })
+
+  it('says dispatch on payment when there is no lead to count', () => {
+    expect(unpaidDeliveryBatch({ ...STATE, leadDays: 0 }).heading).toBe('Dispatched once your payment reaches us')
+  })
+
+  it('keeps the estimated flag of a service that words its dates as estimates', () => {
+    expect(unpaidDeliveryBatch({ ...STATE, estimatedDates: true }).estimated).toBe(true)
+    expect('estimated' in unpaidDeliveryBatch(STATE)).toBe(false)
   })
 })

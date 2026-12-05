@@ -13,6 +13,7 @@
 // as a lead time, counted from whenever the money lands - and becomes a date
 // again the moment it does.
 import { formatDeliveryDate } from '@/modules/advanced-shipping-for-shop/lib/working-days'
+import { dateBy } from '@/modules/advanced-shipping-for-shop/lib/tier-labels'
 
 // What the cart-line resolver snapshots onto the order line so the promise can be
 // restated later without re-reading it out of its own sentence. Namespaced,
@@ -110,4 +111,59 @@ export function deferredPaymentNote(leadDays: number | null): string {
     ? ` For this order that is ${formatWorkingDays(leadDays)} from the day it clears.`
     : ''
   return `Nothing is dispatched until your payment reaches us, so your delivery dates start from the day it clears rather than today.${lead} Until then your order shows the delivery time in working days instead of a date.`
+}
+
+// The display bucket a line is listed under on a surface that shows a whole order
+// at once (shop's LineMetaBatch, kept structural here so this file stays free of
+// shop imports). It states the same promise as the Delivery field - shop hides
+// that field under the heading - so the two are built side by side, here, and a
+// line that is restated gets both or neither. A field restated without its batch
+// is how an order ends up printing the quoted date over a line that has since
+// been re-dated.
+export type DeliveryBatch = {
+  id: string
+  sort: string
+  heading: string
+  uniformHeading: string
+  detail: string
+  fieldLabel: string
+  estimated?: true
+}
+
+// A line with a date: everything landing that day is one bucket (the ISO date is
+// both its identity and its sort, so buckets run soonest first). The heading
+// states the date alone, for a bucket whose lines are on different services; the
+// uniform heading is the line's whole sentence, for one where they all agree.
+// `estimated` is only written when true, so a plain date's batch is unchanged
+// from before the switch existed.
+export function datedDeliveryBatch(tierText: string, targetDate: string, estimated = false): DeliveryBatch {
+  return {
+    id: targetDate,
+    sort: targetDate,
+    heading: dateBy(formatDeliveryDate(targetDate), estimated),
+    uniformHeading: paidDeliveryValue(tierText, targetDate, estimated),
+    detail: tierText,
+    fieldLabel: DELIVERY_FIELD_LABEL,
+    ...(estimated ? { estimated: true as const } : {}),
+  }
+}
+
+// An unpaid line has no date to be bucketed by, only a lead time counted from a
+// payment that has not happened, so that is what buckets it: lines on the same
+// lead arrive together whenever the money lands. The prefix keeps these ids out
+// of the way of a dated bucket's ISO date and sorts them after it (a pre-order
+// in the same basket keeps its real date), shortest lead first.
+export function unpaidDeliveryBatch(state: DeliveryLineState): DeliveryBatch {
+  const lead = Math.max(0, state.leadDays)
+  return {
+    id: `lead:${lead}`,
+    sort: `lead:${String(lead).padStart(4, '0')}`,
+    heading: lead === 0
+      ? 'Dispatched once your payment reaches us'
+      : `${formatWorkingDays(lead)} from when your payment reaches us`,
+    uniformHeading: unpaidDeliveryValue(state),
+    detail: state.tierText,
+    fieldLabel: DELIVERY_FIELD_LABEL,
+    ...(state.estimatedDates ? { estimated: true as const } : {}),
+  }
 }
