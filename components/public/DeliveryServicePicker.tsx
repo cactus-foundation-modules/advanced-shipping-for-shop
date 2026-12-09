@@ -185,6 +185,11 @@ export function DeliveryServicePicker({
   const [chosenValueKey, setChosenValueKey] = useState('')
   // The link's service is taken once, so a later pick on the page wins.
   const linkTaken = useRef(false)
+  // Whether this page is a listing with variations, learnt from the selection
+  // event. Until a combination is settled such a listing is answered from its
+  // variations as a whole, so a sold-out answer there speaks for one variation
+  // rather than the thing the shopper will end up buying.
+  const [onVariationListing, setOnVariationListing] = useState(false)
 
   // Answers can land out of order, and the wrong one winning is not a cosmetic
   // matter - it offers a shopper services their combination cannot have. A page
@@ -251,6 +256,7 @@ export function DeliveryServicePicker({
     const apply = (detail: VariantSelectionDetail | null) => {
       if (detail && slug && detail.slug && detail.slug !== slug) return
       setVariantId(detail?.productId ?? null)
+      if (detail) setOnVariationListing(!!detail.parentProductId)
       setChosenValueKey((detail?.chosenValueIds ?? []).join('|'))
     }
     apply(currentVariantSelection())
@@ -328,6 +334,12 @@ export function DeliveryServicePicker({
   // block would be the one answer that is plainly wrong.
   const others = item?.otherTiers ?? []
   if (!control && others.length === 0) return null
+  // Nothing to deliver: the product (or the exact combination chosen) has sold
+  // out and cannot be ordered, and shop's sold-out panel stands where the basket
+  // button was. A choice of delivery services and their prices beside it would
+  // be offering a service for something nobody can buy. A backorderable or
+  // pre-order product is not "Out of stock" here - it still gets a date.
+  if (item && !item.available && item.reason === 'Out of stock' && (variantId !== null || !onVariationListing)) return null
 
   return (
     <>
